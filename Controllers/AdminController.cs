@@ -24,14 +24,14 @@ namespace Portfolio.Controllers
 
         [EnableRateLimiting("Fixed")]
         [HttpPost("LoginAdmin")]
-        public async Task<IActionResult> LogarAdmin([FromBody] Logar logar)
+        public async Task<IActionResult> LogarAdmin([FromBody] Logar logar, CancellationToken cancellationToken)
         {
             if(!ModelState.IsValid) return BadRequest(ModelState);
             if(logar == null) return BadRequest(new { Mensagem = "Modelo invalido"});
 
             try
             {
-                var Resultado = await Administrador.LogarAdm(logar.Email, logar.Password);
+                var Resultado = await Administrador.LogarAdm(logar.Email, logar.Password, cancellationToken);
 
                 if (!Resultado.success)
                 {
@@ -49,7 +49,7 @@ namespace Portfolio.Controllers
         [Authorize("Administrador")]
         [EnableRateLimiting("Adm")]
         [HttpDelete("DeletarUsers")]
-        public async Task<IActionResult> Deletar(string Email)
+        public async Task<IActionResult> Deletar(string Email, CancellationToken cancellationToken)
         {
             if(string.IsNullOrWhiteSpace(Email)) return BadRequest(new { Mensagem = "Modelo invalido"});
             var EmailEspaco = Email.Trim();
@@ -60,7 +60,7 @@ namespace Portfolio.Controllers
 
             try
             {
-                var delete = await Administrador.DeletarUsuarios(EmailEspaco);
+                var delete = await Administrador.DeletarUsuarios(EmailEspaco, cancellationToken);
 
                 if (!delete.success)
                 {
@@ -78,14 +78,14 @@ namespace Portfolio.Controllers
         [Authorize("Administrador")]
         [EnableRateLimiting("Adm")]
         [HttpPost("Banir")]
-        public async Task<IActionResult> Banimentos(Banimento banimentos)
+        public async Task<IActionResult> Banimentos(Banimento banimentos, CancellationToken cancellationToken)
         {
             if(!ModelState.IsValid) return BadRequest(ModelState);
             if (banimentos == null) return BadRequest(new { Mensagem = "Modelo invalido"});
 
             try
             {
-                var resultado = await Administrador.Ban(banimentos);
+                var resultado = await Administrador.Ban(banimentos, cancellationToken);
 
                 if(!resultado.success) return NotFound(new { Mensagem = resultado.Message });
 

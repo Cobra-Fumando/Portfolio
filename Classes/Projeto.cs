@@ -20,7 +20,7 @@ namespace Portfolio.Classes
             this.cache = cache;
         }
 
-        public async Task<TabelaProblem<TabelaDto>> add(TabelaPrincipal tabela, IFormFile image)
+        public async Task<TabelaProblem<TabelaDto>> add(TabelaPrincipal tabela, IFormFile image, CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<TabelaDto>();
 
@@ -49,11 +49,6 @@ namespace Portfolio.Classes
 
             var CaminhoArquivo = Path.Combine(local, NomeArquivo);
 
-            using (var stream = new FileStream(CaminhoArquivo, FileMode.Create))
-            {
-                await image.CopyToAsync(stream).ConfigureAwait(false);
-            }
-
             try
             {
                 if (tabela == null)
@@ -63,7 +58,7 @@ namespace Portfolio.Classes
                     return log;
                 }
 
-                var existe = await context.Projeto.AnyAsync(p => p.Urls == tabela.Urls).ConfigureAwait(false);
+                var existe = await context.Projeto.AnyAsync(p => p.Urls == tabela.Urls, cancellationToken).ConfigureAwait(false);
 
                 if (existe)
                 {
@@ -75,10 +70,17 @@ namespace Portfolio.Classes
                     return log;
                 }
 
+
+                using (var stream = new FileStream(CaminhoArquivo, FileMode.Create))
+                {
+                    await image.CopyToAsync(stream).ConfigureAwait(false);
+                }
+
+
                 tabela.Image = NomeArquivo;
 
-                await context.AddAsync(tabela).ConfigureAwait(false);
-                await context.SaveChangesAsync().ConfigureAwait(false);
+                await context.AddAsync(tabela, cancellationToken).ConfigureAwait(false);
+                await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
                 var tabeladto = new TabelaDto
                 {
@@ -103,7 +105,7 @@ namespace Portfolio.Classes
             }
         }
 
-        public async Task<TabelaProblem<List<TabelaDto>>> Todos(int pagina, int tamanho)
+        public async Task<TabelaProblem<List<TabelaDto>>> Todos(int pagina, int tamanho, CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<List<TabelaDto>>();
 
@@ -137,7 +139,7 @@ namespace Portfolio.Classes
                                         Image = p.Image,
                                         Titulo = p.Titulo,
                                     })
-                                    .ToListAsync().ConfigureAwait(false);
+                                    .ToListAsync(cancellationToken).ConfigureAwait(false);
 
                     if (!resultado.Any())
                     {
@@ -168,7 +170,7 @@ namespace Portfolio.Classes
             }
         }
 
-        public async Task<TabelaProblem<byte[]>> ObterImagem(string Imagem)
+        public async Task<TabelaProblem<byte[]>> ObterImagem(string Imagem, CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<byte[]>();
 
@@ -177,7 +179,7 @@ namespace Portfolio.Classes
 
                 var projeto = await context.Projeto.AsNoTracking()
                                 .Where(p => p.Image == Imagem)
-                                .FirstOrDefaultAsync().ConfigureAwait(false);
+                                .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
 
                 if (projeto == null || projeto.Image == null)
                 {

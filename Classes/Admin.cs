@@ -29,7 +29,7 @@ namespace Portfolio.Classes
             hasher = hash;
             this.obterIp = obterIp;
         }
-        public async Task<TabelaProblem<string>> DeletarUsuarios(string Email)
+        public async Task<TabelaProblem<string>> DeletarUsuarios(string Email, CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<string>
             {
@@ -56,10 +56,10 @@ namespace Portfolio.Classes
                 }
 
                 var Deleta = await Context.Usuarios.Where(p => p.Email == Email)
-                                    .ExecuteDeleteAsync().ConfigureAwait(false);
+                                    .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
 
                 var key = await Context.TokenValidation.Where(p => p.Email == Email)
-                                    .ExecuteDeleteAsync().ConfigureAwait(false);
+                                    .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
 
                 if (Deleta <= 0)
                 {
@@ -87,7 +87,7 @@ namespace Portfolio.Classes
             }
         }
 
-        public async Task<TabelaProblem<string>> LogarAdm(string Email, string Senha)
+        public async Task<TabelaProblem<string>> LogarAdm(string Email, string Senha, CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<string>()
             {
@@ -99,7 +99,7 @@ namespace Portfolio.Classes
                 string? SenhaHash = hasher.Hashar(Senha);
 
                 var Pessoa = await Context.Usuarios.Where(p => p.Email == Email && p.Password == SenhaHash && p.Role == "Admin")
-                                    .FirstOrDefaultAsync().ConfigureAwait(false); //Procura a pessoa com descrição especifica
+                                    .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false); //Procura a pessoa com descrição especifica
 
                 if (Pessoa == null)
                 {
@@ -122,7 +122,7 @@ namespace Portfolio.Classes
                 return log;
             }
         }
-        public async Task<TabelaProblem<string>> Ban(Banimento banimento)
+        public async Task<TabelaProblem<string>> Ban(Banimento banimento, CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<string>
             {
@@ -139,7 +139,7 @@ namespace Portfolio.Classes
             try
             {
                 bool existe = await Context.Banimentos.AsNoTracking()
-                            .AnyAsync(p => p.Ip == banimento.Ip)
+                            .AnyAsync(p => p.Ip == banimento.Ip, cancellationToken)
                             .ConfigureAwait(false);
 
                 if (existe)
@@ -149,8 +149,8 @@ namespace Portfolio.Classes
                     return log;
                 }
 
-                await Context.Banimentos.AddAsync(banimento).ConfigureAwait(false);
-                await Context.SaveChangesAsync().ConfigureAwait(false);
+                await Context.Banimentos.AddAsync(banimento, cancellationToken).ConfigureAwait(false);
+                await Context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
                 log.success = true;
                 log.Message = "Banido com sucesso";

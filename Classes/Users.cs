@@ -30,14 +30,14 @@ namespace Portfolio.Classes
             this.obterIp = obterIp;
         }
 
-        private async Task<TabelaProblem<bool>> ValidarToken(string Email)
+        private async Task<TabelaProblem<bool>> ValidarToken(string Email, CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<bool>();
 
             try
             {
                 var TokenUser = await Context.TokenValidation.AsNoTracking()
-                                .FirstOrDefaultAsync(p => p.Email == Email).ConfigureAwait(false);
+                                .FirstOrDefaultAsync(p => p.Email == Email, cancellationToken).ConfigureAwait(false);
 
                 if (TokenUser == null)
                 {
@@ -61,7 +61,7 @@ namespace Portfolio.Classes
 
         }
 
-        public async Task<TabelaProblem<UsuariosDto>> add(Usuarios usuarios, string? Permission)
+        public async Task<TabelaProblem<UsuariosDto>> add(Usuarios usuarios, string? Permission, CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<UsuariosDto>
             {
@@ -89,7 +89,7 @@ namespace Portfolio.Classes
             }
 
             var existe = await Context.Usuarios.AsNoTracking()
-                        .AnyAsync(p => p.Email == usuarios.Email)
+                        .AnyAsync(p => p.Email == usuarios.Email, cancellationToken)
                         .ConfigureAwait(false);
 
             if (existe)
@@ -137,8 +137,8 @@ namespace Portfolio.Classes
             try
             {
 
-                await Context.AddAsync(Novo).ConfigureAwait(false);
-                await Context.SaveChangesAsync().ConfigureAwait(false);
+                await Context.AddAsync(Novo, cancellationToken).ConfigureAwait(false);
+                await Context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
                 var UsuariosDtos = new UsuariosDto
                 {
@@ -161,7 +161,7 @@ namespace Portfolio.Classes
             }
         }
 
-        public async Task<TabelaProblem<List<string>>> Logar(string Email, string Senha)
+        public async Task<TabelaProblem<List<string>>> Logar(string Email, string Senha, CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<List<string>>
             {
@@ -180,7 +180,7 @@ namespace Portfolio.Classes
                 var SenhaHash = hasher.Hashar(Senha);
 
                 var pessoa = await Context.Usuarios.AsNoTracking()
-                            .FirstOrDefaultAsync(p => p.Email == Email && p.Password == SenhaHash)
+                            .FirstOrDefaultAsync(p => p.Email == Email && p.Password == SenhaHash, cancellationToken)
                             .ConfigureAwait(false);
 
                 if (pessoa == null)
@@ -190,7 +190,7 @@ namespace Portfolio.Classes
                     return log;
                 }
 
-                var achar = await ValidarToken(Email).ConfigureAwait(false);
+                var achar = await ValidarToken(Email, cancellationToken).ConfigureAwait(false);
 
                 if (!achar.success || achar.Dados)
                 {
@@ -214,8 +214,8 @@ namespace Portfolio.Classes
                         RefreshToken = tokenHashado
                     };
 
-                    await Context.TokenValidation.AddAsync(Validation).ConfigureAwait(false);
-                    await Context.SaveChangesAsync().ConfigureAwait(false);
+                    await Context.TokenValidation.AddAsync(Validation, cancellationToken).ConfigureAwait(false);
+                    await Context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
                 }
                 else
@@ -223,7 +223,7 @@ namespace Portfolio.Classes
                     var RefreshTokenBanco = await Context.TokenValidation.AsNoTracking()
                                                 .Where(p => p.Email == Email)
                                                 .Select(p => p.RefreshToken)
-                                                .FirstOrDefaultAsync().ConfigureAwait(false);
+                                                .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
 
                     if (string.IsNullOrWhiteSpace(RefreshTokenBanco))
                     {
@@ -276,7 +276,7 @@ namespace Portfolio.Classes
             }
         }
 
-        public async Task<TabelaProblem<string>> Disconnect()
+        public async Task<TabelaProblem<string>> Disconnect(CancellationToken cancellationToken)
         {
             var log = new TabelaProblem<string>
             {
@@ -308,7 +308,7 @@ namespace Portfolio.Classes
 
                 var Deletado = await Context.TokenValidation
                                     .Where(p => p.RefreshToken == tokenHashado)
-                                    .ExecuteDeleteAsync().ConfigureAwait(false);
+                                    .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
 
                 if (Deletado <= 0)
                 {

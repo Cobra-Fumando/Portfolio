@@ -25,7 +25,7 @@ namespace Portfolio.Controllers
         [Authorize]
         [EnableRateLimiting("Fixed")]
         [HttpPost("Adicionar")]
-        public async Task<IActionResult> Adicionar([FromForm] TabelaPrincipal tabela, [FromForm] IFormFile imagens)
+        public async Task<IActionResult> Adicionar([FromForm] TabelaPrincipal tabela, [FromForm] IFormFile imagens, CancellationToken cancellationToken)
         {
             try
             {
@@ -34,7 +34,7 @@ namespace Portfolio.Controllers
                     return BadRequest(ModelState);
                 }
 
-                var resultado = await projeto.add(tabela, imagens).ConfigureAwait(false);
+                var resultado = await projeto.add(tabela, imagens, cancellationToken).ConfigureAwait(false);
 
                 if (!resultado.success)
                 {
@@ -52,7 +52,8 @@ namespace Portfolio.Controllers
 
         [EnableRateLimiting("Fixed")]
         [HttpGet("Todos/{pagina}")]
-        public async Task<IActionResult> TodosProjetos(int pagina)
+        [ResponseCache(Duration = 10, Location = ResponseCacheLocation.Client, NoStore = false)]
+        public async Task<IActionResult> TodosProjetos(int pagina, CancellationToken cancellationToken)
         {
             try
             {
@@ -61,7 +62,7 @@ namespace Portfolio.Controllers
                     return BadRequest(ModelState);
                 }
 
-                var resultado = await projeto.Todos(pagina, 10).ConfigureAwait(false);
+                var resultado = await projeto.Todos(pagina, 10, cancellationToken).ConfigureAwait(false);
 
                 if (!resultado.success)
                 {
@@ -79,11 +80,12 @@ namespace Portfolio.Controllers
 
         [EnableRateLimiting("Fixed")]
         [HttpGet("ObterImagem/{Imagem}")]
-        public async Task<IActionResult> ObterImage(string Imagem)
+        [ResponseCache(Duration = 10, Location = ResponseCacheLocation.Client, NoStore = false)]
+        public async Task<IActionResult> ObterImage(string Imagem, CancellationToken cancellationToken)
         {
             var local = Path.Combine(Directory.GetCurrentDirectory(), "Imagem");
 
-            var resultado = await projeto.ObterImagem(Imagem).ConfigureAwait(false);
+            var resultado = await projeto.ObterImagem(Imagem, cancellationToken).ConfigureAwait(false);
 
             if (!resultado.success) return BadRequest(new { Mensagem = resultado.Message });
 

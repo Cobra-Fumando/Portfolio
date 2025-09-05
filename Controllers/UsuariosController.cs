@@ -34,7 +34,7 @@ namespace Portfolio.Controllers
         //[Authorize(Roles = "Administrador,Usuarios")]
         [EnableRateLimiting("Fixed")]
         [HttpPost("Adicionar")]
-        public async Task<IActionResult> add([FromBody] Usuarios usuarios, [FromQuery] string? Permission)
+        public async Task<IActionResult> add([FromBody] Usuarios usuarios, [FromQuery] string? Permission, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
             if (usuarios == null) return NotFound(new { Mensagem = "Dados invalidos" });
@@ -45,7 +45,7 @@ namespace Portfolio.Controllers
             try
             {
 
-                var Adicionar = await users.add(usuarios, Permission).ConfigureAwait(false);
+                var Adicionar = await users.add(usuarios, Permission, cancellationToken).ConfigureAwait(false);
 
                 if (!Adicionar.success)
                 {
@@ -68,7 +68,7 @@ namespace Portfolio.Controllers
 
         [EnableRateLimiting("Fixed")]
         [HttpPost("Logar")]
-        public async Task<IActionResult> Logar([FromBody] Logar login)
+        public async Task<IActionResult> Logar([FromBody] Logar login, CancellationToken cancellationToken)
         {
             var config = new MemoryCacheEntryOptions()
                         .SetAbsoluteExpiration(TimeSpan.FromMinutes(5))
@@ -126,7 +126,7 @@ namespace Portfolio.Controllers
                 HttpContext.Session.Remove(PalavraCode);
                 HttpContext.Session.Remove(Tentativa);
 
-                var token = await users.Logar(login.Email, login.Password).ConfigureAwait(false);
+                var token = await users.Logar(login.Email, login.Password, cancellationToken).ConfigureAwait(false);
 
                 if (!token.success || token.Dados == null)
                 {
@@ -181,11 +181,11 @@ namespace Portfolio.Controllers
         [Authorize]
         [EnableRateLimiting("Fixed")]
         [HttpDelete("Desconectar")]
-        public async Task<IActionResult> Disconnect()
+        public async Task<IActionResult> Disconnect(CancellationToken cancellationToken)
         {
             try
             {
-                var resposta = await users.Disconnect().ConfigureAwait(false);
+                var resposta = await users.Disconnect(cancellationToken).ConfigureAwait(false);
 
                 if (!resposta.success)
                 {
