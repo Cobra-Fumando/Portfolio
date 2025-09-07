@@ -28,7 +28,7 @@ builder.Services.AddScoped<IUsers, Users>();
 builder.Services.AddScoped<IAdmin, Admin>();
 builder.Services.AddScoped<Token>();
 builder.Services.AddScoped<IPasswordHasher<Usuarios>, PasswordHasher<Usuarios>>();
-builder.Services.AddTransient<Hash>();
+builder.Services.AddScoped<Hash>();
 builder.Services.AddScoped<EmailSmtp>();
 builder.Services.AddScoped<ObterIp>();
 builder.Services.AddScoped<ValidacaoEmail>();

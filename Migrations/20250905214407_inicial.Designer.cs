@@ -12,8 +12,8 @@ using Portfolio.Conexao;
 namespace Portfolio.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250622134231_Verficacao")]
-    partial class Verficacao
+    [Migration("20250905214407_inicial")]
+    partial class inicial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,23 @@ namespace Portfolio.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Portfolio.Tabelas.Banimento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ip")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Banimentos");
+                });
 
             modelBuilder.Entity("Portfolio.Tabelas.TabelaPrincipal", b =>
                 {
@@ -90,6 +107,10 @@ namespace Portfolio.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Ip")
                         .IsRequired()
                         .HasColumnType("text");
 

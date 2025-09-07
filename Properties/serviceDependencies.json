@@ -1,9 +1,3 @@
 {
-  "dependencies": {
-    "postgresql1": {
-      "type": "postgresql",
-      "connectionId": "ConnectionStrings:DatabaseConnection",
-      "dynamicId": null
-    }
-  }
+  "dependencies": {}
 }
